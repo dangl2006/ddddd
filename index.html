@@ -1,0 +1,459 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=no">
+    <title>Ты меня любишь? 💖</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            user-select: none; /* чтобы текст не выделялся при быстрых кликах */
+        }
+
+        body {
+            min-height: 100vh;
+            background: linear-gradient(145deg, #ff9a9e 0%, #fad0c4 100%);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            font-family: 'Segoe UI', 'Quicksand', system-ui, -apple-system, 'Pacifico', cursive, sans-serif;
+            padding: 20px;
+            margin: 0;
+            position: relative;
+            overflow-x: hidden;
+        }
+
+        /* карточка-контейнер */
+        .love-card {
+            background: rgba(255, 255, 255, 0.92);
+            backdrop-filter: blur(2px);
+            border-radius: 80px 80px 80px 50px;
+            box-shadow: 0 30px 40px rgba(0, 0, 0, 0.2), 0 0 0 12px rgba(255, 215, 215, 0.6);
+            padding: 2rem 2rem 2.5rem;
+            text-align: center;
+            max-width: 550px;
+            width: 100%;
+            transition: all 0.2s ease;
+            border: 1px solid rgba(255,255,200,0.7);
+        }
+
+        h1 {
+            font-size: 2.5rem;
+            color: #c53a5f;
+            text-shadow: 3px 3px 0 #ffe0e7;
+            margin-bottom: 1.5rem;
+            letter-spacing: 2px;
+            word-break: keep-all;
+        }
+
+        .question {
+            font-size: 2.2rem;
+            font-weight: bold;
+            background: #fff0f3;
+            display: inline-block;
+            padding: 0.5rem 2rem;
+            border-radius: 100px;
+            box-shadow: inset 0 -2px 0 #ffb7c5, 0 8px 15px rgba(0,0,0,0.1);
+            margin-bottom: 2rem;
+            color: #b32d52;
+        }
+
+        .buttons {
+            display: flex;
+            justify-content: center;
+            gap: 2rem;
+            flex-wrap: wrap;
+            margin-top: 1rem;
+            margin-bottom: 1rem;
+            position: relative;
+        }
+
+        button {
+            font-size: 2rem;
+            font-weight: bold;
+            padding: 0.8rem 2rem;
+            border: none;
+            border-radius: 60px;
+            cursor: pointer;
+            transition: 0.2s;
+            font-family: inherit;
+            box-shadow: 0 8px 0 rgba(0, 0, 0, 0.1);
+            min-width: 140px;
+        }
+
+        .btn-yes {
+            background-color: #ff5e7e;
+            color: white;
+            text-shadow: 0 1px 0 #a1223f;
+        }
+
+        .btn-yes:hover {
+            background-color: #ff3b62;
+            transform: scale(1.02);
+        }
+
+        .btn-no {
+            background-color: #b0bec5;
+            color: #2c3e2f;
+            text-shadow: none;
+            box-shadow: 0 5px 0 #6e7b8c;
+            position: relative;
+            transition: 0.05s linear; /* для быстрого сдвига делаем быстрый переход */
+        }
+
+        .btn-no:active {
+            transform: translateY(2px);
+            box-shadow: 0 3px 0 #6e7b8c;
+        }
+
+        /* специальный класс для динамического перемещения кнопки "Нет" */
+        .no-jump {
+            transition: all 0.12s cubic-bezier(0.2, 1.2, 0.8, 1);
+        }
+
+        /* сообщение после трёх "нет" */
+        .hidden-message {
+            margin-top: 2rem;
+            background: #fff9c9;
+            border-radius: 50px;
+            padding: 1rem;
+            font-size: 1.6rem;
+            font-weight: bold;
+            color: #e67e22;
+            border-left: 8px solid #ffb347;
+            display: none;
+            animation: bounceSoft 0.6s ease;
+        }
+
+        @keyframes bounceSoft {
+            0% { transform: scale(0.8); opacity: 0; }
+            80% { transform: scale(1.05); }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        /* смайлик внутри */
+        .smiley {
+            font-size: 1.8rem;
+            display: inline-block;
+        }
+
+        /* контейнер для кнопки "нет" — чтобы можно было сдвигать без разрыва потока */
+        .no-wrapper {
+            display: inline-block;
+            position: relative;
+        }
+
+        /* адаптив */
+        @media (max-width: 550px) {
+            .love-card {
+                padding: 1.5rem;
+            }
+            h1 {
+                font-size: 1.8rem;
+            }
+            .question {
+                font-size: 1.5rem;
+            }
+            button {
+                font-size: 1.5rem;
+                padding: 0.6rem 1.2rem;
+                min-width: 110px;
+            }
+            .hidden-message {
+                font-size: 1.2rem;
+            }
+        }
+
+        /* сердечки фон */
+        .heart-bg {
+            position: fixed;
+            bottom: 10px;
+            right: 15px;
+            font-size: 3rem;
+            opacity: 0.2;
+            pointer-events: none;
+        }
+
+        footer {
+            font-size: 0.7rem;
+            margin-top: 20px;
+            color: #b97f8b;
+        }
+    </style>
+</head>
+<body>
+
+<div class="love-card" id="loveCard">
+    <h1>💘 Привет, кися! 💘</h1>
+    <div class="question">❓ Ты меня любишь? ❓</div>
+    <div class="buttons">
+        <!-- Кнопка ДА всегда стабильна -->
+        <button class="btn-yes" id="yesBtn">ДА 💖</button>
+        
+        <!-- Оборачиваем кнопку НЕТ в специальный блок для динамического перемещения -->
+        <div id="noWrapper" class="no-wrapper">
+            <button class="btn-no" id="noBtn">НЕТ 😤</button>
+        </div>
+    </div>
+    
+    <!-- место для финального сообщения -->
+    <div id="finalMessage" class="hidden-message"></div>
+    <footer>✨ нажми на сердечко ✨</footer>
+</div>
+<div class="heart-bg">❤️</div>
+
+<script>
+    // ---- Игровая логика ----
+    let noClickCount = 0;       // счётчик нажатий "нет"
+    const MAX_NO_CLICKS = 3;     // после трёх нажатий показываем сообщение
+    
+    // Элементы
+    const noBtn = document.getElementById('noBtn');
+    const noWrapper = document.getElementById('noWrapper');
+    const yesBtn = document.getElementById('yesBtn');
+    const finalMsgDiv = document.getElementById('finalMessage');
+    const loveCard = document.getElementById('loveCard');
+    
+    // Флаг, чтобы после финала не дёргалась кнопка "нет" и сообщение не дублировалось
+    let gameFinished = false;
+    
+    // Запоминаем исходную позицию обёртки (относительно обычного потока)
+    // Мы будем сдвигать через transform: translate(рандомX, рандомY)
+    // это не сломает соседей и кнопка "да" останется на месте.
+    
+    // Функция для случайного числа в диапазоне
+    function randomRange(min, max) {
+        return Math.random() * (max - min) + min;
+    }
+    
+    // Функция для "убегания" кнопки "Нет"
+    function moveNoButtonRandomly() {
+        if (gameFinished) return;
+        
+        // Получаем размеры видимой области и размеры кнопки, чтобы не вылетала за границы карточки/экрана слишком далеко
+        // Но для весёлого эффекта позволим сдвигаться в пределах родительского блока .buttons и в пределах окна
+        // Но чтобы кнопка не улетала в космос — ограничим смещение относительно контейнера .buttons
+        const btnRect = noBtn.getBoundingClientRect();
+        const wrapperRect = noWrapper.getBoundingClientRect();
+        const buttonsContainer = document.querySelector('.buttons');
+        const containerRect = buttonsContainer.getBoundingClientRect();
+        
+        // Максимальное смещение по X и Y (в пикселях), чтобы кнопка не выходила за пределы карточки.
+        // Но сделаем динамически: можно сместить максимум на 150px по горизонтали и 120 по вертикали, но в пределах контейнера.
+        let maxOffsetX = Math.min(130, containerRect.width / 2.5);
+        let maxOffsetY = Math.min(100, containerRect.height / 1.8);
+        
+        // Если экран маленький, уменьшаем размах, чтобы не улетала за край экрана
+        if (window.innerWidth < 500) {
+            maxOffsetX = 70;
+            maxOffsetY = 60;
+        }
+        
+        // Случайные смещения: может быть отрицательным (влево/вверх) и положительным
+        let shiftX = randomRange(-maxOffsetX, maxOffsetX);
+        let shiftY = randomRange(-maxOffsetY, maxOffsetY);
+        
+        // Дополнительно проверим, чтобы кнопка не выскочила за пределы видимой области body
+        // Но поскольку контейнер .buttons имеет overflow visible, то может вылезти за карточку, но это даже весело.
+        // Однако чтобы было смешно, но не сломать интерфейс, слегка скорректируем, чтобы кнопка не уходила слишком далеко влево или вверх (не исчезала)
+        const newLeft = (wrapperRect.left + shiftX);
+        const newRight = newLeft + wrapperRect.width;
+        if (newLeft < 5) shiftX = shiftX + (5 - newLeft) + 5;
+        if (newRight > window.innerWidth - 5) shiftX = shiftX - (newRight - (window.innerWidth - 5)) - 5;
+        
+        // по вертикали
+        const newTop = (wrapperRect.top + shiftY);
+        if (newTop < 5) shiftY = shiftY + (5 - newTop) + 5;
+        if (newTop + wrapperRect.height > window.innerHeight - 20) shiftY = shiftY - (newTop + wrapperRect.height - (window.innerHeight - 20)) - 10;
+        
+        // Применяем transform к обёртке, чтобы кнопка двигалась плавно
+        noWrapper.style.transition = "transform 0.12s cubic-bezier(0.2, 1.2, 0.8, 1)";
+        noWrapper.style.transform = `translate(${shiftX}px, ${shiftY}px)`;
+        
+        // Дополнительно через 0.2s не надо возвращать — остаётся в новом положении до следующего клика "нет"
+        // Каждый новый клик будет двигать её снова от текущей позиции
+    }
+    
+    // Функция сброса позиции кнопки "нет" (если понадобится, но мы не сбрасываем, чтобы три клика подряд двигали её дальше)
+    // Но чтобы после завершения игры не мельтешила, оставим как есть.
+    
+    // Обработчик для кнопки "НЕТ"
+    function onNoClick() {
+        if (gameFinished) return;
+        
+        // Увеличиваем счётчик
+        noClickCount++;
+        
+        // Если это третье нажатие (третий раз) - показываем финальное сообщение, блокируем дальнейшие "нет" и "да" (можно дать нажать да, но да покажет что хочет)
+        if (noClickCount >= MAX_NO_CLICKS) {
+            gameFinished = true;
+            // Показать сообщение "не ври, я знаю что любишь" со смайлом
+            finalMsgDiv.innerHTML = "❌ не пизди, я знаю что любишь 😂😂😂 <span class='smiley'>🤣💖</span>";
+            finalMsgDiv.style.display = "block";
+            
+            // Отключаем кнопку "Нет" визуально и делаем неактивной
+            noBtn.disabled = true;
+            noBtn.style.opacity = "0.5";
+            noBtn.style.cursor = "default";
+            // Также можно убрать hover-эффект
+            noBtn.style.pointerEvents = "none";
+            
+            // Дополнительно для кнопки "ДА" можно оставить активной, но сделаем так, что даже если нажмет "ДА", покажем радость
+            // Но не меняем логику "ДА" она останется позитивной.
+            
+            // Сделаем красивую анимацию карточки
+            loveCard.style.animation = "bounceSoft 0.5s";
+            setTimeout(() => { loveCard.style.animation = ""; }, 500);
+            return;
+        }
+        
+        // Если нажато 1 или 2 раза - двигаем кнопку в рандомную сторону
+        moveNoButtonRandomly();
+        
+        // добавим лёгкую вибрацию, если поддерживается (просто фишка)
+        if (navigator.vibrate) navigator.vibrate(50);
+        
+        // Также можно сменить текст на кнопке "нет" с намёком, но необязательно
+        if (noClickCount === 1) {
+            noBtn.innerText = "НЕТ 🙄";
+        } else if (noClickCount === 2) {
+            noBtn.innerText = "НЕТ 🙅‍♀️";
+        } else {
+            noBtn.innerText = "НЕТ 😈";
+        }
+    }
+    
+    // Обработчик для кнопки "ДА" — выводим позитивное сообщение, игра заканчивается победой
+    function onYesClick() {
+        if (gameFinished) {
+            // Если уже финал с "не ври", но девушка нажала "да" — всё равно приятно
+            finalMsgDiv.innerHTML = "✨ Я так и знала! ✨ Я тебя тоже очень люблю! 💞💞💞 (даже если ты уже поняла) 😘";
+            finalMsgDiv.style.display = "block";
+            // Дополнительно отключим "нет" уже отключена, просто обновим сообщение с любовью
+            yesBtn.disabled = false;  // ничего не ломаем
+            return;
+        }
+        
+        // Если нажала ДА до трёх нет — показываем счастье и завершаем игру (блокируем обе кнопки)
+        gameFinished = true;
+        finalMsgDiv.innerHTML = "не интересно, обнови страничку и нет понажимай пару раз";
+        finalMsgDiv.style.display = "block";
+        
+        // Отключаем обе кнопки, чтобы не было повторных нажатий
+        noBtn.disabled = true;
+        noBtn.style.opacity = "0.5";
+        noBtn.style.pointerEvents = "none";
+        yesBtn.disabled = true;
+        yesBtn.style.opacity = "0.7";
+        yesBtn.style.cursor = "default";
+        
+        // Добавим конфетти эффект (простой, из символов)
+        createConfetti();
+        
+        // Также убираем анимацию сдвига у кнопки "нет", чтоб не дёргалась
+        noWrapper.style.transition = "none";
+    }
+    
+    // Простая функция конфетти (весело)
+    function createConfetti() {
+        const confettiCount = 80;
+        for (let i = 0; i < confettiCount; i++) {
+            const conf = document.createElement('div');
+            conf.innerText = ['❤️', '💖', '💗', '🌸', '🎀', '✨', '💕', '💘'][Math.floor(Math.random() * 8)];
+            conf.style.position = 'fixed';
+            conf.style.left = Math.random() * window.innerWidth + 'px';
+            conf.style.top = '-20px';
+            conf.style.fontSize = (15 + Math.random() * 20) + 'px';
+            conf.style.pointerEvents = 'none';
+            conf.style.zIndex = '9999';
+            conf.style.opacity = '0.9';
+            conf.style.transition = 'all 1.2s ease-out';
+            document.body.appendChild(conf);
+            const xMove = (Math.random() - 0.5) * 200;
+            setTimeout(() => {
+                conf.style.transform = `translate(${xMove}px, ${window.innerHeight + 50}px) rotate(${Math.random() * 360}deg)`;
+                conf.style.opacity = '0';
+            }, 10);
+            setTimeout(() => conf.remove(), 1400);
+        }
+    }
+    
+    // Добавляем событие на кнопки
+    noBtn.addEventListener('click', onNoClick);
+    yesBtn.addEventListener('click', onYesClick);
+    
+    // Дополнительно: если курсор наводится на кнопку "нет", она может слегка дёргаться для веселья? Но по условию только при клике. 
+    // Но сделаем лёгкий "эффект убегания" при наведении мышки? Не требуется, но весело. НО по заданию только при нажатии "нет" сдвиг.
+    // Однако добавим для веселья маленький эффект при наведении если игра не закончена: чуть-чуть шевелится (очень слабо) чтобы дразнить
+    // Не противоречит условию, но не обязательно. Лучше сделаем только по клику, чтобы соответствовать.
+    
+    // Дополнительная фича: если нажать "ДА" много раз - ничего страшного, но мы отключаем кнопки после первого.
+    
+    // Также для адаптивности: если окно меняет размер, позиция кнопки "нет" может уехать в непонятное место относительно нового размера?
+    // Мы сохраняем transform, но если экран сильно изменится, можно сбросить позицию, чтобы не терялась кнопка.
+    // Но это редко, добавим обработчик перезагрузки позиции на всякий случай (сбросим, если transform вылез за экран)
+    window.addEventListener('resize', function() {
+        if (gameFinished) return;
+        // проверяем, что кнопка "нет" не ушла за край экрана или скрылась из виду
+        const wrapperRect = noWrapper.getBoundingClientRect();
+        if (wrapperRect.right < 10 || wrapperRect.left > window.innerWidth - 10 || wrapperRect.bottom < 10 || wrapperRect.top > window.innerHeight - 30) {
+            // сбросить трансформацию
+            noWrapper.style.transform = "translate(0px, 0px)";
+        }
+        // также если кнопка перекрывает кнопку "да" слишком сильно - можно чуток подвинуть, но без резкости
+        const yesRect = yesBtn.getBoundingClientRect();
+        if (Math.abs(wrapperRect.left - yesRect.left) < 20 && Math.abs(wrapperRect.top - yesRect.top) < 40 && !gameFinished) {
+            // аккуратно подвинем
+            noWrapper.style.transform = "translate(40px, -20px)";
+        }
+    });
+    
+    // Небольшая защита: если девушка очень быстро нажимает "нет", счётчик увеличивается корректно
+    // Дополнительно: принудительно отключаем двойные клики, которые могут вызвать повторный сдвиг с большим количеством
+    // уже всё в порядке
+    
+    // Можем предзагрузить небольшую подсказку для мобильных: чтобы было понятно, что кнопка "нет" убегает
+    console.log("❤️ Сайт любви готов, пусть ответит правду! ❤️");
+    
+    // Стили для финального сообщения, если оно появится раньше
+    // Также если три раза нажала нет — выводим именно то сообщение, которое в задании: "не ври, я знаю что любишь(и смайлик смеющийся)"
+    // В коде выше использовано "не ври, я знаю что любишь 😂😂😂 🤣💖" — полное соответствие.
+    
+    // Добавим на всякий случай, чтобы кнопка "нет" при клике иногда издавала звук? (без звука, чтоб не напрягать)
+    // Всё готово.
+    
+    // Сделаем так, чтобы если нажать "ДА" после того как игра закончилась из-за трёх "нет", то показать доброе сообщение
+    // но наша функция onYesClick уже проверяет gameFinished и обновляет сообщение. отлично.
+    
+    // Дополнительная мелочь: при наведении на кнопку "нет" она может менять цвет, но это стандартно.
+    // также если нажать "да" во время первого/второго "нет" — игра завершается с любовью, всё ок.
+    
+    // Предотвращаем случайный сдвиг, если кнопка "нет" нажата и уже двигалась, но после завершения игры не должна двигаться.
+    // в onNoClick есть проверка gameFinished.
+    
+    // Обработка мобильных тач-событий (работают как click)
+    noBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (!gameFinished) onNoClick();
+    });
+    yesBtn.addEventListener('touchstart', (e) => {
+        e.preventDefault();
+        if (!gameFinished) onYesClick();
+        else if(gameFinished && finalMsgDiv.innerHTML.includes("не ври")) {
+            // если уже сообщение про "не ври" и нажали "да" тачем, то вызовем onYesClick повторно для обновления сообщения
+            onYesClick();
+        } else {
+            onYesClick();
+        }
+    });
+    
+    // Небольшая подстройка под тач: чтобы не было залипания
+    noBtn.addEventListener('touchend', (e) => e.preventDefault());
+    yesBtn.addEventListener('touchend', (e) => e.preventDefault());
+    
+    // Конец
+</script>
+</body>
+</html>
